@@ -621,10 +621,9 @@ $("task-text").addEventListener("input", () => {
   if (dueTouched) return;
   setDue(parseDue($("task-text").value)?.date ?? null, "custom");
 });
-// Tasks are usually one line: Enter adds it (as when this was a single-line input);
-// Shift+Enter starts a new line.
+// Enter starts a new line; Ctrl/Cmd+Enter adds the task.
 $("task-text").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) {
     e.preventDefault();
     e.target.form.requestSubmit();
   }
@@ -897,6 +896,11 @@ dialog.addEventListener("cancel", (e) => {
   if (!$("edit-close").disabled) closeEditor();
 });
 dialog.addEventListener("close", () => { editing = null; });
+
+// Ctrl/Cmd+Enter saves and closes (plain Enter is a new line).
+$("edit-text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); $("edit-close").click(); }
+});
 
 // Tab in the text box indents with 4 spaces instead of moving to the next field.
 $("edit-text").addEventListener("keydown", (e) => {
@@ -1702,6 +1706,10 @@ $("ptask-text").addEventListener("keydown", (e) => {
 function cancelTaskEditor() {
   if (!editingTask || taskEditorState() === editingTask.start || confirm("Discard your changes?")) ptaskDialog.close("cancel");
 }
+// Enter is a new line in the task box; Ctrl/Cmd+Enter saves / adds.
+$("ptask-text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); $("ptask-save").click(); }
+});
 ptaskDialog.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); cancelTaskEditor(); }
 });
