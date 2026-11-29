@@ -664,14 +664,16 @@ dialog.dropping { outline: 3px dashed var(--accent); outline-offset: -6px; }
 .proj-fab, .fab { position: absolute; }
 .proj-fab { right: calc(var(--pad) + 0.4rem); bottom: 1rem; }
 .proj-fab span, .ptask-fab span, .fab span { font-size: 1.15rem; line-height: 1; font-weight: 500; margin-right: 0.15rem; }
-/* "Done · See finished · Undo" bar after finishing a task; covers the Add button for a few seconds. */
+/* "Done · See finished · Undo" bar after finishing a task. Sits above the floating Add button (never over it);
+   while it shows, the lists get extra bottom padding so the last card's buttons can scroll clear of it. */
 .proj-toast {
-  position: absolute; left: var(--pad); right: var(--pad); bottom: 1rem; z-index: 6;
+  position: absolute; left: var(--pad); right: var(--pad); bottom: 4.9rem; z-index: 6;
   display: flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border-radius: 12px;
   background: light-dark(#1c1c1e, #ececf1); color: light-dark(white, #1c1c1e); font-size: 0.9rem;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
 }
 .proj-toast[hidden] { display: none; }
+.view:has(.proj-toast:not([hidden])) :is(.scroll, .pcol) { padding-bottom: 9rem; }
 .proj-toast button { background: none; padding: 0.4rem 0.6rem; color: inherit; opacity: 0.65; font-weight: 500; font-size: 0.85rem; }
 .proj-toast #proj-toast-undo, .proj-toast #task-toast-undo { opacity: 1; font-weight: 700; color: light-dark(#93aaff, #2f55c9); }
 
