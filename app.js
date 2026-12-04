@@ -1,6 +1,9 @@
 // Notes app: Google sign-in (Firebase Auth) + Firestore.
+// The scratch pad is NOT in Firestore: it is per device, in localStorage (SCRATCH_KEY), so it
+// opens instantly and never syncs. (Until 2026-12 it was users/{uid}.scratch; that field is left
+// in place and copied into localStorage once, when this device has no local pad yet.)
 // Data (all restricted to the owner by firestore.rules):
-//   users/{uid}             { scratch, scratchUpdatedAt, thoughtsReviewedAt }
+//   users/{uid}             { thoughtsReviewedAt }   (+ the old scratch, scratchUpdatedAt: unused)
 //   users/{uid}/notes/{id}  { type: "task"|"idea"|"thought"|"fact", text, createdAt, updatedAt,
 //                             due?, done?          (task; stored as "urgent" before 2026-11-03,
 //                                                   migrated on load by migrateUrgentToTask)
@@ -225,18 +228,22 @@ for (const b of document.querySelectorAll(".fab[data-add]")) {
 // ---------- scratch pad ----------
 
 const scratch = $("scratch");
+const SCRATCH_KEY = "notes.scratch"; // localStorage is shared by all of Alex's sites, so prefix it
 let scratchTimer = null;
 
+// Local only: a localStorage write is synchronous and instant, so the debounce just spares the
+// status line from flickering.
 async function saveScratch() {
   clearTimeout(scratchTimer);
   scratchTimer = null;
-  if (!userRef) return;
-  await guard(setDoc(userRef, { scratch: scratch.value, scratchUpdatedAt: serverTimestamp() }, { merge: true }), "save");
+  localStorage.setItem(SCRATCH_KEY, scratch.value);
   setStatus("Saved");
 }
+scratch.value = localStorage.getItem(SCRATCH_KEY) ?? "";
 
 const scratchClear = $("scratch-clear");
 function updateScratchClear() { scratchClear.hidden = !scratch.value; }
+updateScratchClear();
 
 scratchClear.addEventListener("click", async () => {
   if (!confirm("Clear the scratch pad?")) return;
@@ -1923,12 +1930,19 @@ function migrateUrgentToTask(docs) {
   }
 }
 
-// One-time copy of the original single note into the scratch pad.
+// One-time copy of the synced scratch pad (or, before that, the original single note) into this
+// device's local pad, if this device has none yet.
 async function migrateOldNote(user) {
-  if (userData.scratch !== undefined) return;
-  const old = await getDoc(doc(db, "notes", user.uid)).catch(() => null);
-  const text = old?.data()?.text;
-  if (text) await setDoc(userRef, { scratch: text, scratchUpdatedAt: serverTimestamp() }, { merge: true });
+  if (localStorage.getItem(SCRATCH_KEY) !== null) return;
+  let text = userData.scratch;
+  if (text === undefined) {
+    const old = await getDoc(doc(db, "notes", user.uid)).catch(() => null);
+    text = old?.data()?.text;
+  }
+  if (!text || localStorage.getItem(SCRATCH_KEY) !== null || scratch.value) return;
+  localStorage.setItem(SCRATCH_KEY, text);
+  scratch.value = text;
+  updateScratchClear();
 }
 
 // Who may use Notes is decided by the Firestore rules (Alex, plus config/access.emails, edited
@@ -2092,8 +2106,6 @@ onAuthStateChanged(auth, (user) => {
 
   if (!user) {
     userRef = notesCol = projectsCol = ptasksCol = null;
-    scratch.value = "";
-    updateScratchClear();
     setStatus("");
     return;
   }
@@ -2112,9 +2124,6 @@ onAuthStateChanged(auth, (user) => {
   // stays quiet if nothing changed, and the status stuck on "Offline" after reconnecting.
   unsubs.push(onSnapshot(userRef, { includeMetadataChanges: true }, (snap) => {
     userData = snap.data({ serverTimestamps: "estimate" }) ?? {};
-    // Don't clobber what the user is typing; local pending writes are our own.
-    if (!scratchTimer && !snap.metadata.hasPendingWrites) scratch.value = userData.scratch ?? "";
-    updateScratchClear();
     renderThoughts();
     updateSync("user", snap.metadata);
     if (!migrated && !snap.metadata.fromCache) {
