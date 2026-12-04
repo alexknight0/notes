@@ -28,6 +28,11 @@ class MainActivity : ComponentActivity() {
         setContent { NotesTheme { AppRoot(this, scratch) } }
     }
 
+    override fun onStop() {
+        super.onStop()
+        App.instance.ink.flush() // a pending (debounced) drawing write must not be lost if the process is killed
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
