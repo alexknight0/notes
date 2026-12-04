@@ -134,6 +134,7 @@ class RemindersService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         val uid = App.prefs.getString("remindersOn", null) ?: return
+        App.instance.ensureFirebase()
         val data = App.instance.data
         if (data.uid != uid) return
         App.instance.scope.launchIO { runCatching { Reminders.saveToken(data, uid) } }

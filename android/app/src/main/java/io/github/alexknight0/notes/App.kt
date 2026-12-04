@@ -40,7 +40,9 @@ class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     lateinit var scratch: ScratchStore
     /** Firebase-backed data; first touched after the first frame so start-up never waits for it. */
-    val data: NotesData by lazy { NotesData(this, scope) }
+    val data: NotesData by lazy { ensureFirebase(); NotesData(this, scope) }
+
+    fun ensureFirebase() { com.google.firebase.FirebaseApp.initializeApp(this) }
 
     override fun onCreate() {
         super.onCreate()
