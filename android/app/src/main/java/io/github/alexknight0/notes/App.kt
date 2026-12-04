@@ -81,7 +81,6 @@ class App : Application() {
         prefs = getSharedPreferences("notes", Context.MODE_PRIVATE)
         scratch = ScratchStore(this)
         ink = InkStore(this)
-        Reminders.init(this)
     }
 
     companion object {

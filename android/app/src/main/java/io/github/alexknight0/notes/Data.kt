@@ -127,6 +127,7 @@ class NotesData(private val context: Context, private val scope: CoroutineScope)
     fun loadDemo() {
         listeners.forEach { it.remove() }
         listeners = emptyList()
+        demo = true
         val u = db.collection("demo").document("demo")
         userRef = u; notesCol = u.collection("notes"); projectsCol = u.collection("projects"); ptasksCol = u.collection("ptasks")
         val h = 3_600_000L; val d = 24 * h; val t = System.currentTimeMillis()
@@ -236,12 +237,15 @@ class NotesData(private val context: Context, private val scope: CoroutineScope)
     fun updateNote(id: String, changes: Map<String, Any?>) =
         guard("update", notesCol!!.document(id).update(changes + ("updatedAt" to now)))
 
-    fun setDone(n: Note, done: Boolean) = updateNote(n.id, mapOf("done" to done))
+    private var demo = false
+
+    fun setDone(n: Note, done: Boolean) = if (demo) { notes.value = notes.value.map { if (it.id == n.id) it.copy(done = done) else it } } else updateNote(n.id, mapOf("done" to done))
     fun setArchived(n: Note, archived: Boolean) = updateNote(n.id, mapOf("archived" to archived))
     fun convert(n: Note, type: String) = updateNote(n.id, mapOf("type" to type))
-    fun deleteNote(id: String) = guard("delete", notesCol!!.document(id).delete())
+    fun deleteNote(id: String) = if (demo) { notes.value = notes.value.filter { it.id != id } } else guard("delete", notesCol!!.document(id).delete())
 
     fun restoreNote(n: Note) {
+        if (demo) { notes.value = notes.value.filter { it.id != n.id } + n; return }
         val d = hashMapOf<String, Any?>(
             "type" to n.type, "text" to n.text, "createdAt" to (ts(n.createdAt) ?: now), "updatedAt" to now,
         )

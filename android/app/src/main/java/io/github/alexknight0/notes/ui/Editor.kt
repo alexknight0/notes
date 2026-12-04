@@ -82,22 +82,6 @@ import java.time.ZoneOffset
 
 private val TYPES = listOf("task" to "Task", "idea" to "Idea", "thought" to "Thought", "fact" to "Fact")
 
-fun chipDate(kind: String): Long {
-    val zone = ZoneId.systemDefault()
-    val now = zoneNow(zone)
-    if (kind == "today") {
-        var d = now.toLocalDate().atTime(17, 0).atZone(zone) // end of the working day...
-        if (!d.isAfter(now)) { // ...or an hour from now (rounded up to 15 min) if that's past
-            val t = now.plusHours(1)
-            val m = (t.minute + 14) / 15 * 15
-            d = t.withMinute(0).withSecond(0).withNano(0).plusMinutes(m.toLong())
-        }
-        return d.toInstant().toEpochMilli()
-    }
-    val days = if (kind == "tomorrow") 1L else 7L
-    return now.toLocalDate().plusDays(days).atTime(DEFAULT_DUE_HOUR, 0).atZone(zone).toInstant().toEpochMilli()
-}
-
 /** Full-screen editor, used for new and existing notes. Changes are saved ~0.6 s after you stop typing. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -204,15 +188,7 @@ fun EditorScreen(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (type == "task") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for ((kind, label) in listOf("today" to "Today", "tomorrow" to "Tomorrow", "week" to "+1 week")) {
-                        val target = chipDate(kind)
-                        val active = due != null && sameMinute(due!!, target) && kind != "today" || (kind == "today" && due != null && isToday(due!!))
-                        Chip(label, active, { due = if (active) null else target })
-                    }
-                    Chip(
-                        "📅 " + (due?.takeIf { d -> listOf("tomorrow", "week").none { sameMinute(d, chipDate(it)) } && !isToday(d) }?.let { formatDate(it) } ?: "Pick"),
-                        due != null && listOf("tomorrow", "week").none { sameMinute(due!!, chipDate(it)) } && !isToday(due!!), { pickDate = true },
-                    )
+                    Chip("📅 " + (due?.let { formatDate(it) } ?: "Pick date"), due != null, { pickDate = true })
                     if (due != null) Chip("Clear", false, { due = null })
                 }
                 due?.let { Text("Due ${formatDate(it)}", color = c.muted, fontSize = 13.sp) }
@@ -254,7 +230,7 @@ fun EditorScreen(
     }
 
     if (pickDate) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = (due ?: chipDate("tomorrow")).let { localDate(it).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() })
+        val state = rememberDatePickerState(initialSelectedDateMillis = (due ?: defaultPickDate()).let { localDate(it).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() })
         DatePickerDialog(
             onDismissRequest = { pickDate = false },
             confirmButton = {
@@ -288,8 +264,8 @@ fun EditorScreen(
 }
 
 private fun localDate(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
-private fun isToday(ms: Long) = localDate(ms) == LocalDate.now()
-private fun sameMinute(a: Long, b: Long) = a / 60000 == b / 60000
+private fun defaultPickDate(): Long =
+    LocalDate.now().plusDays(1).atTime(DEFAULT_DUE_HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
 /** Tidy a typed tag; reuse an existing tag's spelling if it differs only in case. */
 private fun addTagTo(tags: MutableList<String>, raw: String, notes: List<Note>) {
