@@ -2,3 +2,7 @@ worker/node_modules/
 worker/.wrangler/
 worker/.dev.vars
 .DS_Store
+android/build
+android/app/build
+android/.gradle
+android/local.properties

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="new_task" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_task" android:shortcutLongLabel="@string/sc_task_long">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="io.github.alexknight0.notes" android:targetClass="io.github.alexknight0.notes.MainActivity">
+            <extra android:name="new" android:value="task" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="new_idea" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_idea" android:shortcutLongLabel="@string/sc_idea_long">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="io.github.alexknight0.notes" android:targetClass="io.github.alexknight0.notes.MainActivity">
+            <extra android:name="new" android:value="idea" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="new_fact" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_fact" android:shortcutLongLabel="@string/sc_fact_long">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="io.github.alexknight0.notes" android:targetClass="io.github.alexknight0.notes.MainActivity">
+            <extra android:name="new" android:value="fact" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="new_thought" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_thought" android:shortcutLongLabel="@string/sc_thought_long">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="io.github.alexknight0.notes" android:targetClass="io.github.alexknight0.notes.MainActivity">
+            <extra android:name="new" android:value="thought" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="scratch" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_scratch" android:shortcutLongLabel="@string/sc_scratch_long">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="io.github.alexknight0.notes" android:targetClass="io.github.alexknight0.notes.MainActivity">
+            <extra android:name="new" android:value="scratch" />
+        </intent>
+    </shortcut>
+</shortcuts>

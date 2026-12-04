@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes</string>
+    <string name="channel_reminders">Task reminders</string>
+    <string name="sc_task">New task</string>
+    <string name="sc_task_long">New task</string>
+    <string name="sc_idea">New idea</string>
+    <string name="sc_idea_long">New idea</string>
+    <string name="sc_fact">New fact</string>
+    <string name="sc_fact_long">New fact</string>
+    <string name="sc_thought">New thought</string>
+    <string name="sc_thought_long">New thought</string>
+    <string name="sc_scratch">Scratch</string>
+    <string name="sc_scratch_long">Scratch pad</string>
+</resources>
