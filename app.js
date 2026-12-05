@@ -1694,16 +1694,12 @@ async function addTask(group, text) {
     createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
   }), "add the task");
 }
-// New task: Enter adds it and clears the box for the next one; Shift+Enter is a new line.
-// Editing a task (often a long note): Enter is a new line; Ctrl/Cmd+Enter saves.
+// Enter is a new line. Ctrl/Cmd+Enter finishes: saves an edited task, or (new task) adds it
+// and clears the box for the next one.
 $("ptask-text").addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || e.isComposing) return;
-  if (editingTask?.task) {
-    if (e.ctrlKey || e.metaKey) { e.preventDefault(); ptaskDialog.close("save"); }
-    return;
-  }
-  if (e.shiftKey) return;
+  if (e.key !== "Enter" || e.isComposing || !(e.ctrlKey || e.metaKey)) return;
   e.preventDefault();
+  if (editingTask?.task) { ptaskDialog.close("save"); return; }
   const text = $("ptask-text").value.trim();
   if (!text) return;
   $("ptask-text").value = "";
@@ -1713,10 +1709,6 @@ $("ptask-text").addEventListener("keydown", (e) => {
 function cancelTaskEditor() {
   if (!editingTask || taskEditorState() === editingTask.start || confirm("Discard your changes?")) ptaskDialog.close("cancel");
 }
-// Enter is a new line in the task box; Ctrl/Cmd+Enter saves / adds.
-$("ptask-text").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); $("ptask-save").click(); }
-});
 ptaskDialog.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); cancelTaskEditor(); }
 });
